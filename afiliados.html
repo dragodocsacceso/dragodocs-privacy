@@ -68,7 +68,7 @@
     <div class="container">
       <span class="section-eyebrow">Programa de creadores</span>
       <h1 class="page-header-title">Panel de <span class="gradient-text">Afiliados</span></h1>
-      <p class="page-header-subtitle">Accede con tu código de creador para ver cuántas compras se han hecho con tu código y tu ranking.</p>
+      <p class="page-header-subtitle">Entra con tu correo o tu código de creador para ver cuántas compras se han hecho con tu código y tu ranking.</p>
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="index.html">Inicio</a>
         <span class="breadcrumbs-separator">/</span>
@@ -95,7 +95,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
           </div>
           <h2 class="auth-title">Acceso de creadores</h2>
-          <p class="auth-subtitle">Introduce tu código de creador y tu contraseña.</p>
+          <p class="auth-subtitle">Escribe el correo con el que te dimos de alta (o tu código, si así entras) y tu contraseña.</p>
 
           <form id="loginForm" novalidate>
             <div id="loginError" class="form-message is-error is-hidden" role="alert">
@@ -104,10 +104,10 @@
             </div>
 
             <div class="field">
-              <label class="field-label" for="codeInput">Código del creador</label>
-              <input class="field-input" id="codeInput" name="code" type="text" inputmode="text"
-                     autocomplete="off" autocapitalize="characters" spellcheck="false"
-                     placeholder="EJ: DRAGO10" required>
+              <label class="field-label" for="codeInput">Correo o código de creador</label>
+              <input class="field-input" id="codeInput" name="username" type="text" inputmode="email"
+                     autocomplete="username" autocapitalize="off" spellcheck="false"
+                     placeholder="tu@correo.com o DRAGO10" required>
             </div>
 
             <div class="field">
@@ -122,6 +122,22 @@
             </div>
 
             <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Entrar</button>
+          </form>
+
+          <button type="button" id="resetToggle" class="auth-link" aria-expanded="false" aria-controls="resetForm">¿Es tu primera vez o se te olvidó la contraseña?</button>
+
+          <form id="resetForm" class="reset-form is-hidden" novalidate>
+            <p class="reset-text">Escribe el correo con el que te dimos de alta y te enviaremos un enlace para crear tu contraseña. Si entras con tu código y no con un correo, escríbenos y te asignamos una nueva.</p>
+            <div id="resetMessage" class="form-message is-info is-hidden" role="status">
+              <span id="resetMessageText"></span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="resetEmailInput">Tu correo</label>
+              <input class="field-input" id="resetEmailInput" name="email" type="email" inputmode="email"
+                     autocomplete="email" autocapitalize="off" spellcheck="false"
+                     placeholder="tu@correo.com" required>
+            </div>
+            <button type="submit" id="resetBtn" class="btn btn-outline btn-block">Enviarme el enlace</button>
           </form>
 
           <p class="auth-note">¿Quieres ser creador de DragoDocs AI? Escríbenos a
