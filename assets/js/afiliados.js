@@ -1,12 +1,17 @@
 /* =========================================================
    DragoDocs AI — Panel de Afiliados / Creadores (lógica)
    ---------------------------------------------------------
-   Panel SIMPLE: el creador entra con CÓDIGO + CONTRASEÑA y ve
-   solo cuántas compras se han hecho con su código, su ranking y
-   un historial básico (fecha, hora, producto, estado). Sin montos
-   de comisión (esos se guardan en Firebase para el administrador).
+   Panel SIMPLE: el creador entra con CORREO (o CÓDIGO) + CONTRASEÑA
+   y ve cuántas compras se han hecho con su código, lo que lleva
+   ganado, su ranking y un historial básico (fecha, hora, producto,
+   estado).
 
-   Login por correo sintético <codigo>@<AFFILIATE_EMAIL_DOMAIN>.
+   Dos tipos de cuenta:
+   - Con su correo real (altas desde el 30-nov-2026): entra con su
+     correo y crea o recupera su contraseña con el enlace que le manda
+     Firebase («¿Es tu primera vez o se te olvidó la contraseña?»).
+   - Con código (altas anteriores): correo sintético
+     <codigo>@<AFFILIATE_EMAIL_DOMAIN>; la contraseña la asigna el equipo.
    Modo DEMO (?demo=1): datos de ejemplo sin tocar Firebase.
    ========================================================= */
 
@@ -108,7 +113,8 @@ function mapAuthError(err) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Código o contraseña incorrectos.';
+    case 'auth/invalid-email':
+      return 'Correo, código o contraseña incorrectos.';
     case 'auth/too-many-requests':
       return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
     case 'auth/network-request-failed':
@@ -123,9 +129,9 @@ function mapAuthError(err) {
 async function handleLogin(e) {
   e.preventDefault();
   clearLoginError();
-  const code = $('codeInput').value.trim().toUpperCase();
+  const login = $('codeInput').value.trim();
   const password = $('passwordInput').value;
-  if (!code || !password) { showLoginError('Introduce tu código y tu contraseña.'); return; }
+  if (!login || !password) { showLoginError('Escribe tu correo (o tu código) y tu contraseña.'); return; }
   if (!IS_CONFIGURED) {
     showLoginError('La conexión con Firebase aún no está configurada. Consulta AFILIADOS-SETUP.md.');
     return;
@@ -133,12 +139,92 @@ async function handleLogin(e) {
   setLoginLoading(true);
   try {
     await loadFirebase();
-    const email = `${code.toLowerCase()}@${AFFILIATE_EMAIL_DOMAIN}`;
-    await fb.authMod.signInWithEmailAndPassword(fb.auth, email, password);
+    await fb.authMod.signInWithEmailAndPassword(fb.auth, loginEmail(login), password);
   } catch (err) {
     setLoginLoading(false);
     showLoginError(mapAuthError(err));
   }
+}
+
+// Con «@» es el correo real del creador; si no, es un código y se usa su correo sintético.
+function loginEmail(login) {
+  return login.includes('@')
+    ? login.toLowerCase()
+    : `${login.toLowerCase()}@${AFFILIATE_EMAIL_DOMAIN}`;
+}
+
+// ── Crear / recuperar contraseña (cuentas con correo real) ───────────────────
+function showResetMessage(msg, isError) {
+  const box = $('resetMessage');
+  $('resetMessageText').textContent = msg;
+  box.classList.toggle('is-error', !!isError);
+  box.classList.toggle('is-info', !isError);
+  box.classList.remove('is-hidden');
+}
+
+function setResetLoading(loading) {
+  const btn = $('resetBtn');
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Enviando…' : 'Enviarme el enlace';
+}
+
+function toggleReset() {
+  const form = $('resetForm');
+  const open = form.classList.toggle('is-hidden') === false;
+  $('resetToggle').setAttribute('aria-expanded', String(open));
+  if (open) {
+    const typed = $('codeInput').value.trim();
+    if (typed.includes('@') && !$('resetEmailInput').value) $('resetEmailInput').value = typed;
+    $('resetEmailInput').focus();
+  }
+}
+
+async function handleReset(e) {
+  e.preventDefault();
+  $('resetMessage').classList.add('is-hidden');
+  const email = $('resetEmailInput').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showResetMessage('Escribe un correo válido.', true);
+    return;
+  }
+  if (email.endsWith(`@${AFFILIATE_EMAIL_DOMAIN}`)) {
+    showResetMessage('Ese no es un correo real. Si entras con tu código, escríbenos y te asignamos una contraseña nueva.', true);
+    return;
+  }
+  if (!IS_CONFIGURED) {
+    showResetMessage('La conexión con Firebase aún no está configurada.', true);
+    return;
+  }
+  setResetLoading(true);
+  try {
+    await loadFirebase();
+    fb.auth.languageCode = 'es';
+    const back = { url: `${location.origin}${location.pathname}` };
+    try {
+      await fb.authMod.sendPasswordResetEmail(fb.auth, email, back);
+    } catch (err) {
+      // Si el dominio del sitio no está autorizado para volver al panel, se manda sin el botón de regreso.
+      if (err && /continue-uri|unauthorized-domain/.test(err.code || '')) {
+        await fb.authMod.sendPasswordResetEmail(fb.auth, email);
+      } else {
+        throw err;
+      }
+    }
+    showResetSent();
+  } catch (err) {
+    const code = err && err.code;
+    if (code === 'auth/user-not-found') showResetSent(); // no revelar qué correos están registrados
+    else if (code === 'auth/too-many-requests') showResetMessage('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.', true);
+    else if (code === 'auth/network-request-failed') showResetMessage('Sin conexión. Revisa tu internet e inténtalo de nuevo.', true);
+    else if (code === 'auth/invalid-email') showResetMessage('Escribe un correo válido.', true);
+    else showResetMessage('No se pudo enviar el enlace. Inténtalo de nuevo en unos minutos.', true);
+  } finally {
+    setResetLoading(false);
+  }
+}
+
+function showResetSent() {
+  showResetMessage('Si ese correo está registrado como creador, en unos minutos te llegará un correo de DragoDocs AI con un enlace para crear tu contraseña. Revisa también la carpeta de Spam o Promociones. Después vuelve aquí y entra con tu correo y tu contraseña nueva.', false);
 }
 
 // ── Carga de datos del creador ───────────────────────────────────────────────
@@ -262,6 +348,8 @@ function wireUI() {
 
   $('loginForm').addEventListener('submit', handleLogin);
   $('logoutBtn').addEventListener('click', handleLogout);
+  $('resetToggle').addEventListener('click', toggleReset);
+  $('resetForm').addEventListener('submit', handleReset);
 
   $('revealBtn').addEventListener('click', () => {
     const input = $('passwordInput');
