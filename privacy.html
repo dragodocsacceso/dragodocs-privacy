@@ -78,7 +78,7 @@
 <main id="main-content" class="page-content">
 <div class="container">
 <article class="legal-content">
-<span class="legal-last-updated">Última actualización: 16 de noviembre de 2026</span>
+<span class="legal-last-updated">Última actualización: 29 de noviembre de 2026</span>
 
 <section class="legal-section">
 <h2>1. Introducción</h2>
@@ -99,7 +99,7 @@
 
 <section class="legal-section">
 <h2>4. Funciones de Inteligencia Artificial (Gemini)</h2>
-<p>Cuando usas el asistente de IA (chat, la burbuja de IA del editor o la generación de imágenes), el contenido que envías se procesa mediante los servicios de IA de Google —Gemini a través de Firebase AI Logic— para generar la respuesta. La primera vez que usas la IA, DragoDocs AI te explica qué se envía y te pide permiso; puedes negarte y seguir usando las funciones locales de la app, y retirar el permiso después en Ajustes › Aviso de Inteligencia Artificial.</p>
+<p>Cuando usas el asistente de IA (chat, la burbuja de IA del editor o la generación de imágenes), el contenido que envías se procesa mediante los servicios de IA de Google —Gemini a través de Firebase AI Logic— para generar la respuesta. Lo mismo ocurre al usar «Crear con IA» desde Inicio: se envía el tema y las indicaciones que escribes. La primera vez que usas la IA, DragoDocs AI te explica qué se envía y te pide permiso; puedes negarte y seguir usando las funciones locales de la app, y retirar el permiso después en Ajustes › Aviso de Inteligencia Artificial.</p>
 <p>Según la función, se puede enviar a Google: el texto de tu documento (al pedir a la IA que trabaje sobre un Word, Excel o PowerPoint abierto), el archivo (PDF, imagen) o la foto que adjuntes al chat o a la burbuja de IA, y el texto que escribes en cada mensaje o instrucción.</p>
 <p>La IA es la única función por la que sale contenido de tus documentos, y siempre requiere una acción explícita tuya. Si nunca usas la IA, ningún documento sale de tu teléfono.</p>
 <p>Si reportas una respuesta de la IA (botón de bandera en el chat), se guarda en Firebase Firestore el texto de esa respuesta, el motivo que elegiste y la versión de la app, sin tu nombre ni tu correo. Lo usamos solo para revisar el reporte y mejorar las respuestas.</p>
@@ -108,21 +108,23 @@
 <section class="legal-section">
 <h2>5. Búsqueda en internet</h2>
 <p>Cuando le pides a la IA información reciente (noticias, precios, datos actuales) o el propio asistente lo considera necesario, se utiliza la Búsqueda de Google para obtener resultados actualizados. En ese caso, la consulta correspondiente se procesa a través de la Búsqueda de Google, y la respuesta puede incluir enlaces a las fuentes.</p>
+<p>Si en Premium pides un documento «con fotos», la app busca fotos libres en Wikimedia Commons (o en Pixabay), bancos de fotos gratuitos, usando solo el tema de cada sección (por ejemplo, «huerto urbano»). Esos servicios no reciben tus documentos ni lo que escribiste. Cada foto lleva el nombre de su autor y su licencia.</p>
 </section>
 
 <section class="legal-section">
 <h2>6. Publicidad</h2>
-<p>La versión gratuita muestra anuncios mediante Google AdMob, que puede usar el identificador de publicidad de tu dispositivo para mostrar anuncios y medir su rendimiento. En los países donde se requiere, te pediremos tu consentimiento antes de mostrar anuncios personalizados. La versión Premium no muestra anuncios.</p>
+<p>La versión gratuita muestra anuncios mediante Google AdMob, que puede usar el identificador de publicidad de tu dispositivo para mostrar anuncios y medir su rendimiento. En los países donde se requiere, te pediremos tu consentimiento antes de mostrar anuncios personalizados. Nunca recibe tus documentos, fotos ni escaneos. La versión Premium no muestra anuncios y el sistema de anuncios ni siquiera se activa.</p>
 </section>
 
 <section class="legal-section">
-<h2>7. Análisis, estabilidad y rendimiento</h2>
-<p>Usamos Firebase Analytics, Crashlytics y Performance Monitoring de Google para entender el uso general de la app, detectar fallos y medir el rendimiento. Estos servicios recopilan datos de uso agregados, informes de errores e identificadores técnicos de la instalación (como el ID de instalación de Firebase). Estos datos nos ayudan a mejorar la app y no identifican el contenido de tus documentos.</p>
+<h2>7. Sin estadísticas ni rastreo</h2>
+<p>DragoDocs AI no envía estadísticas de uso, reportes de fallos ni mediciones de rendimiento. Tus documentos, fotos y escaneos (incluida la detección de bordes y la lectura del texto) se procesan en tu teléfono y nunca se suben a ningún servidor.</p>
+<p><strong>Límite diario del plan gratis:</strong> para contar las consultas gratuitas de IA y los documentos creados con IA de cada día sin pedirte una cuenta, la app guarda en Firebase Firestore un identificador técnico del dispositivo (un resumen cifrado e irreversible del identificador de Android, nunca el valor original) junto con la fecha y el número de consultas usadas. No incluye tu nombre, tu correo ni el contenido de tus documentos, y solo se usa para aplicar el límite y evitar abusos. En Premium no se registra.</p>
 </section>
 
 <section class="legal-section">
 <h2>8. Configuración remota y protección</h2>
-<p>Usamos Firebase Remote Config para ajustar parámetros de la app sin necesidad de actualizarla, y Firebase App Check (con Play Integrity) para verificar que las peticiones provienen de una instalación legítima de la app y proteger el servicio frente a abusos.</p>
+<p>Solo cuando usas la inteligencia artificial, la app consulta Firebase Remote Config para ajustar parámetros de la IA sin necesidad de actualizarla, y Firebase App Check (con Play Integrity) para verificar que las peticiones provienen de una instalación legítima de la app y proteger el servicio frente a abusos.</p>
 </section>
 
 <section class="legal-section">
@@ -140,9 +142,10 @@
 <h2>11. Permisos de la aplicación</h2>
 <p>DragoDocs AI solicita únicamente los permisos necesarios para su funcionamiento:</p>
 <ul>
-<li><strong>Cámara:</strong> para el lector de códigos QR, la cámara de respaldo del escáner y las fotos que adjuntas a la IA. El escáner de documentos es el de Google (ML Kit): procesa las imágenes en el teléfono, puede descargar sus componentes la primera vez y envía a Google métricas técnicas de funcionamiento.</li>
+<li><strong>Cámara:</strong> para el escáner de documentos, el lector de códigos QR y las fotos que decides adjuntar a la IA. Se pide la primera vez que usas una de esas funciones. Las fotos del escáner se procesan en tu teléfono (detección de bordes, enderezado y filtros) y no se suben a ningún servidor; si niegas la cámara, puedes escanear fotos de tu galería.</li>
 <li><strong>Acceso a archivos (MANAGE_EXTERNAL_STORAGE):</strong> para listar, abrir, editar, convertir y guardar tus documentos de Office y PDF en el dispositivo — es la función principal de la app.</li>
-<li><strong>Internet:</strong> para funciones de IA, anuncios y actualizaciones.</li>
+<li><strong>Internet:</strong> para la IA, las compras y la restauración de Premium con Google Play, la descarga opcional del «borrador avanzado» desde Google Play (solo si la pides en Ajustes → Descargas opcionales) y, en el plan gratis, los anuncios.</li>
+<li><strong>Notificaciones:</strong> para avisarte cuando se guarda un archivo, recordatorios y avisos promocionales, si los autorizas. Se pueden desactivar en Ajustes.</li>
 </ul>
 <p>Puedes revocar estos permisos en cualquier momento desde los ajustes del sistema.</p>
 </section>
