@@ -6,14 +6,15 @@
    estrellas. Reacciona al ratón, al dedo y al desplazamiento.
 
    Rendimiento:
-   - Arranca cuando la página ya cargó (no compite con el texto).
+   - Arranca cuando la página ya cargó (no compite con el texto) y
+     prepara los sombreadores en segundo plano (no congela la página).
+   - Reflejos con un estudio ligero dibujado en un lienzo pequeño.
    - Resolución adaptable: baja sola si el equipo no llega a ~50 fps.
    - Materiales ligeros; solo la tapa trasera usa barniz.
    - Se detiene fuera de pantalla y con la pestaña oculta.
    ========================================================= */
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const stage = document.getElementById('heroStage');
 const canvas = document.getElementById('hero3d');
@@ -71,7 +72,7 @@ function canvasTex(w, h, draw) {
 }
 
 function start() {
-  const DPR_MAX = WEAK ? 1.25 : SMALL ? 1.6 : 1.75;
+  const DPR_MAX = WEAK ? 1.1 : SMALL ? 1.35 : 1.75;
   let dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -81,10 +82,21 @@ function start() {
   renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.7;
-  pmrem.dispose();
+  // Estudio fotográfico ligero (fondo oscuro con cajas de luz) para los reflejos del metal
+  const env = canvasTex(256, 128, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#30366a'); bg.addColorStop(0.48, '#11132a'); bg.addColorStop(1, '#04050b');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const box = (x, y, bw, bh, c, a) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(x, y, bw, bh); };
+    box(18, 26, 54, 28, '#ffffff', 0.95);
+    box(104, 18, 34, 44, '#a6ecff', 0.85);
+    box(170, 32, 64, 20, '#cdb8ff', 0.9);
+    box(0, 66, 256, 3, '#5b6cff', 0.6);
+    g.globalAlpha = 1;
+  });
+  env.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = env;
+  scene.environmentIntensity = 0.85;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.set(0, 0.15, 12);
@@ -128,15 +140,20 @@ function start() {
   const SB = 0.07, SW = FW - SB * 2, SH = FH - SB * 2;
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const textures = SCREENS.map((src) => {
-    const t = loader.load(src, () => { if (REDUCED) renderer.render(scene, camera); });
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = Math.min(4, maxAniso);
-    t.generateMipmaps = true;
-    return t;
-  });
+  // Las pantallas se descargan de una en una, justo antes de mostrarse
+  const textures = new Array(SCREENS.length);
+  function tex(i) {
+    if (!textures[i]) {
+      const t = loader.load(SCREENS[i], () => { t.userData.ok = true; if (REDUCED) renderer.render(scene, camera); });
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(4, maxAniso);
+      textures[i] = t;
+    }
+    return textures[i];
+  }
+  tex(0);
   const screenMat = new THREE.ShaderMaterial({
-    uniforms: { tA: { value: textures[0] }, tB: { value: textures[0] }, uMix: { value: -1 }, uShine: { value: -1 } },
+    uniforms: { tA: { value: tex(0) }, tB: { value: tex(0) }, uMix: { value: -1 }, uShine: { value: -1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `
       uniform sampler2D tA; uniform sampler2D tB; uniform float uMix; uniform float uShine; varying vec2 vUv;
@@ -292,7 +309,7 @@ function start() {
   const ring2 = ring(3.7, 0.008, 0x9d4edd, 0x2979ff); ring2.rotation.set(Math.PI * 0.5, 0.35, 0); world.add(ring2);
 
   // ── Polvo de estrellas ────────────────────────────────────────────────────
-  const N = SMALL || WEAK ? 260 : 700;
+  const N = WEAK ? 120 : SMALL ? 170 : 700;
   const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
   const palette = [new THREE.Color(0x00f0ff), new THREE.Color(0x2979ff), new THREE.Color(0x9d4edd), new THREE.Color(0xffffff)];
@@ -344,10 +361,14 @@ function start() {
   // Ciclo de pantallas
   let idx = 0, mixT = 1, nextAt = 3.4;
   function nextScreen(t) {
-    screenMat.uniforms.tA.value = textures[idx];
-    idx = (idx + 1) % textures.length;
-    screenMat.uniforms.tB.value = textures[idx];
+    const nx = (idx + 1) % SCREENS.length;
+    // Si la siguiente aún no termina de bajar, espera un poco sin cortar la animación
+    if (!tex(nx).userData.ok) { nextAt = t + 0.5; return; }
+    screenMat.uniforms.tA.value = tex(idx);
+    idx = nx;
+    screenMat.uniforms.tB.value = tex(idx);
     mixT = 0; nextAt = t + 3.8;
+    tex((idx + 1) % SCREENS.length); // va pidiendo la que sigue
     stage.dispatchEvent(new CustomEvent('screenchange', { detail: idx }));
   }
 
@@ -355,10 +376,11 @@ function start() {
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.01 }).observe(stage);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
 
-  // Ajuste automático de calidad: si no llega a ~50 fps, baja la resolución
-  let fpsFrames = 0, fpsTime = 0, tunes = 0;
+  // Ajuste automático de calidad: si no llega a ~50 fps baja la resolución;
+  // si aun así no llega a ~40, dibuja a 30 cuadros fijos (más parejo que a saltos)
+  let fpsFrames = 0, fpsTime = 0, tunes = 0, cap30 = false, acc = 0;
   function tune(dt) {
-    if (tunes >= 2) return;
+    if (tunes >= 3) return;
     fpsFrames++; fpsTime += dt;
     if (fpsTime < 1.5) return;
     const fps = fpsFrames / fpsTime;
@@ -366,8 +388,9 @@ function start() {
     if (fps < 50 && dpr > 1) {
       dpr = Math.max(1, dpr * 0.75);
       renderer.setPixelRatio(dpr); lastW = 0; resize();
+    } else if (fps < 40) {
+      cap30 = true; stars.visible = false;
     }
-    if (fps < 36) stars.visible = false;
   }
 
   const ease = (x) => 1 - Math.pow(1 - x, 3);
@@ -379,10 +402,12 @@ function start() {
   function frame() {
     requestAnimationFrame(frame);
     if (!visible || !running) { if (clock.running) clock.getDelta(); return; }
-    if (!clock.running) clock.start();
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    if (!clock.running) { clock.start(); setTimeout(() => tex(1), 1500); }
+    const raw = clock.getDelta();
+    if (cap30) { acc += raw; if (acc < 1 / 31) return; acc = 0; }
+    const t = clock.elapsedTime, dt = Math.min(cap30 ? 1 / 30 : raw, 0.05);
     clockT = t;
-    tune(dt);
+    if (!cap30) tune(dt);
 
     pointer.x += (pointer.tx - pointer.x) * 0.08;
     pointer.y += (pointer.ty - pointer.y) * 0.08;
@@ -424,10 +449,10 @@ function start() {
     renderer.render(scene, camera);
   }
 
-  if (REDUCED) {
-    renderer.render(scene, camera);
-  } else {
-    frame();
-  }
-  requestAnimationFrame(() => stage.classList.add('is-3d-ready'));
+  // Prepara los sombreadores en segundo plano antes de mostrar el 3D
+  const ready = () => {
+    if (REDUCED) renderer.render(scene, camera); else frame();
+    requestAnimationFrame(() => stage.classList.add('is-3d-ready'));
+  };
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(ready, ready);
 }

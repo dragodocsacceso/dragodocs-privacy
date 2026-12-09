@@ -420,6 +420,9 @@
   .hero-chip i { width: 28px; height: 28px; }
   .chip-ai { display: none; }
   .hero-chip small { display: none; }
+  /* En celular el fondo queda quieto: menos trabajo para la tarjeta gráfica y la batería */
+  .hero-aurora span, .hero-grid-floor::before, .hero-title-3d { animation: none; will-change: auto; }
+  .hero-aurora span:nth-child(3) { display: none; }
   .chip-scan { left: 0; top: 1%; } .chip-form { left: auto; right: 0; top: 1%; bottom: auto; }
   .news-grid, .stats-strip { grid-template-columns: 1fr; }
   .ring-scene { height: 470px; }
