@@ -151,6 +151,7 @@
       <div id="heroStage" class="hero-stage" aria-label="Teléfono en 3D con pantallas reales de DragoDocs AI. Arrástralo para girarlo.">
         <div class="phone-fallback" aria-hidden="true"><img src="assets/images/app/inicio-claro.webp" alt="" width="540" height="1170" loading="eager"></div>
         <canvas id="hero3d"></canvas>
+        <span class="hero-loader" aria-hidden="true"><i></i>Cargando 3D</span>
         <span class="hero-chip chip-scan"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h5V2H2v7h2V4zm16 0v5h2V2h-7v2h5zM4 20v-5H2v7h7v-2H4zm16 0h-5v2h7v-7h-2v5zM7 11h10v2H7z"/></svg></i><span>Escáner<small>Bordes automáticos</small></span></span>
         <span class="hero-chip chip-ai"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg></i><span>Drago AI<small>Resume y redacta</small></span></span>
         <span class="hero-chip chip-form"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM9.5 17.5L7 15l1.4-1.4 1.1 1.1 3.1-3.1L14 13l-4.5 4.5zM13 9V3.5L18.5 9H13z"/></svg></i><span>Formularios PDF<small>Campos reales</small></span></span>
@@ -231,11 +232,11 @@
 
         <div class="ring-scene" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Pantallas de la app">
           <div id="screenRing" class="ring">
-            <figure class="ring-item" data-caption="Inicio: crea, convierte y pregúntale a Drago AI desde un solo lugar"><img src="assets/images/app/inicio-claro.webp" alt="Pantalla de inicio de DragoDocs AI en tema claro" width="540" height="1170" loading="lazy" draggable="false"></figure>
-            <figure class="ring-item" data-caption="Chat con Drago AI: explica, resume y redacta"><img src="assets/images/app/drago-ai-chat.webp" alt="Chat con Drago AI" width="540" height="1170" loading="lazy" draggable="false"></figure>
-            <figure class="ring-item" data-caption="Temas de color: aquí, el tema oscuro"><img src="assets/images/app/inicio-oscuro.webp" alt="Pantalla de inicio en tema oscuro" width="540" height="1170" loading="lazy" draggable="false"></figure>
-            <figure class="ring-item" data-caption="Premium: IA sin límite diario, sin anuncios y sin marca de agua"><img src="assets/images/app/premium.webp" alt="Pantalla de Premium" width="540" height="1170" loading="lazy" draggable="false"></figure>
-            <figure class="ring-item" data-caption="Crear una presentación con IA, con animaciones incluidas"><img src="assets/images/app/crear-presentacion.webp" alt="Crear presentación con Drago AI" width="540" height="1170" loading="lazy" draggable="false"></figure>
+            <figure class="ring-item" data-caption="Inicio: crea, convierte y pregúntale a Drago AI desde un solo lugar"><img src="assets/images/app/inicio-claro.webp" alt="Pantalla de inicio de DragoDocs AI en tema claro" width="540" height="1170" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="ring-item" data-caption="Chat con Drago AI: explica, resume y redacta"><img src="assets/images/app/drago-ai-chat.webp" alt="Chat con Drago AI" width="540" height="1170" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="ring-item" data-caption="Temas de color: aquí, el tema oscuro"><img src="assets/images/app/inicio-oscuro.webp" alt="Pantalla de inicio en tema oscuro" width="540" height="1170" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="ring-item" data-caption="Premium: IA sin límite diario, sin anuncios y sin marca de agua"><img src="assets/images/app/premium.webp" alt="Pantalla de Premium" width="540" height="1170" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="ring-item" data-caption="Crear una presentación con IA, con animaciones incluidas"><img src="assets/images/app/crear-presentacion.webp" alt="Crear presentación con Drago AI" width="540" height="1170" loading="lazy" decoding="async" draggable="false"></figure>
           </div>
         </div>
         <div class="ring-controls">
@@ -834,7 +835,7 @@
   <script src="assets/js/experiencia.js" defer></script>
   <script type="importmap">
   { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   } }
   </script>
