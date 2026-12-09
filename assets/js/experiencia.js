@@ -114,12 +114,17 @@
       items.forEach((it, i) => it.classList.toggle('is-front', i === c));
       dots.forEach((d, i) => { d.classList.toggle('is-active', i === c); d.setAttribute('aria-selected', String(i === c)); });
       if (caption) caption.textContent = items[c].dataset.caption || '';
+      if (window.dragoLive) window.dragoLive.front(items[c]);
     }
     function goTo(t) { target = t; mark(); kick(); restart(); }
     function go(delta) { goTo(Math.round(target) + delta); }
     function restart() {
       clearInterval(timer);
-      if (!REDUCED && inView) timer = setInterval(() => { if (!dragging && document.visibilityState === 'visible') go(1); }, 4200);
+      if (!REDUCED && inView) timer = setInterval(() => {
+        if (dragging || document.visibilityState !== 'visible') return;
+        if (window.dragoLive && window.dragoLive.busy()) return; // espera a que termine la animación
+        go(1);
+      }, 4200);
     }
 
     scene.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; scene.setPointerCapture(e.pointerId); scene.classList.add('is-grabbing'); kick(); });
@@ -151,6 +156,7 @@
     new IntersectionObserver(([en]) => { inView = en.isIntersecting; restart(); }, { threshold: 0.2 }).observe(scene);
     new ResizeObserver(() => { measure(); kick(); }).observe(scene);
 
+    window.dragoRing = { next() { if (dragging || !inView || REDUCED) return false; go(1); return true; } };
     measure(); mark(); render();
   }
 
