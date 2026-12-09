@@ -477,3 +477,5 @@
   .code-value { font-size: 1.35rem; }
   .stat-card-value { font-size: 1.6rem; }
 }
+
+.code-value-row[hidden] { display: none !important; }

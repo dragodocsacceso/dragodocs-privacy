@@ -30,6 +30,15 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Enlace de creador: descuento.html?ref=CODIGO muestra su código listo para copiar.
+    const ref = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+    const box = document.getElementById('refCode');
+    if (ref && box) {
+      document.getElementById('codeValue').textContent = ref;
+      box.hidden = false;
+      const label = box.parentElement.querySelector('.code-block-label');
+      if (label) label.textContent = 'Código de tu creador';
+    }
     const btn = document.getElementById('copyCodeBtn');
     const value = document.getElementById('codeValue');
     if (!btn || !value) return;
